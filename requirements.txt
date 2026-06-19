@@ -1,7 +1,6 @@
 flask
 flask-sock
-simple-websocket
-gunicorn
 gevent
 gevent-websocket
-
+simple-websocket
+gunicorn
