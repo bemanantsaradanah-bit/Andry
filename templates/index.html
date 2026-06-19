@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IoT Aquaculture</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background-color: #f0f8ff;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        .value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #e67e22;
+            margin: 10px 0;
+        }
+        .label {
+            font-size: 18px;
+            color: #7f8c8d;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 400px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+<h1>🐟 Capteurs Bassin</h1>
+
+<div class="card">
+    <p class="label">🌡️ Température</p>
+    <p class="value" id="temp">-- °C</p>
+</div>
+
+<div class="card">
+    <p class="label">💧 Humidité</p>
+    <p class="value" id="hum">-- %</p>
+</div>
+
+<script>
+    // Connexion WebSocket
+    const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = protocol + '//' + location.host + '/ws';
+    const ws = new WebSocket(wsUrl);
+    
+    ws.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        document.getElementById('temp').textContent = data.temp + ' °C';
+        document.getElementById('hum').textContent = data.hum + ' %';
+    };
+    
+    ws.onclose = function() {
+        document.getElementById('temp').textContent = '-- °C';
+        document.getElementById('hum').textContent = '-- %';
+        // Reconnexion automatique après 3 secondes
+        setTimeout(function() {
+            location.reload();
+        }, 3000);
+    };
+    
+    ws.onerror = function() {
+        console.log('Erreur WebSocket');
+    };
+</script>
+
+</body>
+</html>
